@@ -41,6 +41,7 @@ SKIP_SLOTS = {
     "F_itemB",
     "F_glasses",
     "F_Kasumistar",
+    "skeletonsizeimage",
 }
 
 EYE_SLOTS = {"F_eyeL", "F_eyeR"}
@@ -517,16 +518,39 @@ def main():
         char_dir = out_root / slug
         char_dir.mkdir(parents=True, exist_ok=True)
 
-        for expr in EXPRESSIONS:
+        # Determine exact head/torso split indices from Spine template
+        body_start_idx = min(s["i"] for s in slots if s["name"] in ("footL", "legL", "body"))
+        neck_end_idx = max(s["i"] for s in slots if s["name"] in ("body", "F_neck"))
+        is_head_back = lambda s: s["i"] < body_start_idx
+        is_torso = lambda s: body_start_idx <= s["i"] <= neck_end_idx
+        is_head_front = lambda s: s["i"] > neck_end_idx
+
+        # Base full composites (used by KuroCat fishing mode / fallback)
+        for expr in ("idle", "blink", "happy"):
             img = render_layers(world, slots, atts, regions, sheet, expr)
             out_file = char_dir / f"{expr}.webp"
             img.save(out_file, "WEBP", quality=92, method=6)
             print(f"Generated {out_file} ({out_file.stat().st_size} bytes)")
 
+        # Independent torso + back-hair layers for true head-body separation
+        for layer_name, pred in (("torso", is_torso), ("head_back", is_head_back)):
+            img = render_layers(world, slots, atts, regions, sheet, "idle", slot_filter=pred)
+            out_file = char_dir / f"{layer_name}.webp"
+            img.save(out_file, "WEBP", quality=92, method=6)
+            print(f"Generated {out_file} ({out_file.stat().st_size} bytes)")
+
+        # Head-front expression layers (face + front/shoulder hair, zero torso)
+        for expr in EXPRESSIONS:
+            img = render_layers(world, slots, atts, regions, sheet, expr, slot_filter=is_head_front)
+            out_file = char_dir / f"head_{expr}.webp"
+            img.save(out_file, "WEBP", quality=92, method=6)
+            print(f"Generated {out_file} ({out_file.stat().st_size} bytes)")
+
+        # Head-front Live2D eye-gaze split layers (idle)
         gaze_splits = [
-            ("idle_base", lambda s: s["i"] < min_eye_idx),
-            ("idle_eyes", lambda s: s["name"] in EYE_SLOTS),
-            ("idle_top", lambda s: s["i"] > max_eye_idx),
+            ("head_idle_base", lambda s: is_head_front(s) and s["i"] < min_eye_idx),
+            ("head_idle_eyes", lambda s: s["name"] in EYE_SLOTS),
+            ("head_idle_top", lambda s: is_head_front(s) and s["i"] > max_eye_idx),
         ]
         for layer_name, pred in gaze_splits:
             img = render_layers(world, slots, atts, regions, sheet, "idle", slot_filter=pred)

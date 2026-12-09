@@ -4,24 +4,34 @@ import type { Sprite2DSpec } from './wardrobeTypes';
 import hinaIdleUrl from './assets/bandori/hina/idle.webp';
 import hinaBlinkUrl from './assets/bandori/hina/blink.webp';
 import hinaHappyUrl from './assets/bandori/hina/happy.webp';
-import hinaAngryUrl from './assets/bandori/hina/angry.webp';
-import hinaBoopUrl from './assets/bandori/hina/boop.webp';
-import hinaDizzyUrl from './assets/bandori/hina/dizzy.webp';
-import hinaSleepUrl from './assets/bandori/hina/sleep.webp';
-import hinaIdleBaseUrl from './assets/bandori/hina/idle_base.webp';
-import hinaIdleEyesUrl from './assets/bandori/hina/idle_eyes.webp';
-import hinaIdleTopUrl from './assets/bandori/hina/idle_top.webp';
+import hinaTorsoUrl from './assets/bandori/hina/torso.webp';
+import hinaHeadBackUrl from './assets/bandori/hina/head_back.webp';
+import hinaHeadIdleUrl from './assets/bandori/hina/head_idle.webp';
+import hinaHeadBlinkUrl from './assets/bandori/hina/head_blink.webp';
+import hinaHeadHappyUrl from './assets/bandori/hina/head_happy.webp';
+import hinaHeadAngryUrl from './assets/bandori/hina/head_angry.webp';
+import hinaHeadBoopUrl from './assets/bandori/hina/head_boop.webp';
+import hinaHeadDizzyUrl from './assets/bandori/hina/head_dizzy.webp';
+import hinaHeadSleepUrl from './assets/bandori/hina/head_sleep.webp';
+import hinaHeadIdleBaseUrl from './assets/bandori/hina/head_idle_base.webp';
+import hinaHeadIdleEyesUrl from './assets/bandori/hina/head_idle_eyes.webp';
+import hinaHeadIdleTopUrl from './assets/bandori/hina/head_idle_top.webp';
 
 import sayoIdleUrl from './assets/bandori/sayo/idle.webp';
 import sayoBlinkUrl from './assets/bandori/sayo/blink.webp';
 import sayoHappyUrl from './assets/bandori/sayo/happy.webp';
-import sayoAngryUrl from './assets/bandori/sayo/angry.webp';
-import sayoBoopUrl from './assets/bandori/sayo/boop.webp';
-import sayoDizzyUrl from './assets/bandori/sayo/dizzy.webp';
-import sayoSleepUrl from './assets/bandori/sayo/sleep.webp';
-import sayoIdleBaseUrl from './assets/bandori/sayo/idle_base.webp';
-import sayoIdleEyesUrl from './assets/bandori/sayo/idle_eyes.webp';
-import sayoIdleTopUrl from './assets/bandori/sayo/idle_top.webp';
+import sayoTorsoUrl from './assets/bandori/sayo/torso.webp';
+import sayoHeadBackUrl from './assets/bandori/sayo/head_back.webp';
+import sayoHeadIdleUrl from './assets/bandori/sayo/head_idle.webp';
+import sayoHeadBlinkUrl from './assets/bandori/sayo/head_blink.webp';
+import sayoHeadHappyUrl from './assets/bandori/sayo/head_happy.webp';
+import sayoHeadAngryUrl from './assets/bandori/sayo/head_angry.webp';
+import sayoHeadBoopUrl from './assets/bandori/sayo/head_boop.webp';
+import sayoHeadDizzyUrl from './assets/bandori/sayo/head_dizzy.webp';
+import sayoHeadSleepUrl from './assets/bandori/sayo/head_sleep.webp';
+import sayoHeadIdleBaseUrl from './assets/bandori/sayo/head_idle_base.webp';
+import sayoHeadIdleEyesUrl from './assets/bandori/sayo/head_idle_eyes.webp';
+import sayoHeadIdleTopUrl from './assets/bandori/sayo/head_idle_top.webp';
 
 export interface BandoriCharacterDef {
   id: string;
@@ -39,7 +49,8 @@ const BANDORI_SD_ANCHORS = {
   shoulderR: [0.608, 0.787] as [number, number],
   eyeL: [0.305, 0.444] as [number, number],
   eyeR: [0.656, 0.468] as [number, number],
-  shoulderOverlayBand: [0.66, 0.92] as [number, number],
+  neckPivot: [0.521, 0.695] as [number, number],
+  shoulderOverlayBand: [0.76, 0.94] as [number, number],
 };
 
 export const BANDORI_CHARACTERS: readonly BandoriCharacterDef[] = [
@@ -91,13 +102,18 @@ export const BANDORI_CHARACTERS: readonly BandoriCharacterDef[] = [
           skin: '#fde7df',
         },
         extraLayers: {
-          angry: hinaAngryUrl,
-          boop: hinaBoopUrl,
-          dizzy: hinaDizzyUrl,
-          sleep: hinaSleepUrl,
-          idleBase: hinaIdleBaseUrl,
-          idleEyes: hinaIdleEyesUrl,
-          idleTop: hinaIdleTopUrl,
+          torso: hinaTorsoUrl,
+          headBack: hinaHeadBackUrl,
+          headIdle: hinaHeadIdleUrl,
+          headBlink: hinaHeadBlinkUrl,
+          headHappy: hinaHeadHappyUrl,
+          angry: hinaHeadAngryUrl,
+          boop: hinaHeadBoopUrl,
+          dizzy: hinaHeadDizzyUrl,
+          sleep: hinaHeadSleepUrl,
+          idleBase: hinaHeadIdleBaseUrl,
+          idleEyes: hinaHeadIdleEyesUrl,
+          idleTop: hinaHeadIdleTopUrl,
         },
       },
       layers: {
@@ -155,13 +171,18 @@ export const BANDORI_CHARACTERS: readonly BandoriCharacterDef[] = [
           skin: '#fde7df',
         },
         extraLayers: {
-          angry: sayoAngryUrl,
-          boop: sayoBoopUrl,
-          dizzy: sayoDizzyUrl,
-          sleep: sayoSleepUrl,
-          idleBase: sayoIdleBaseUrl,
-          idleEyes: sayoIdleEyesUrl,
-          idleTop: sayoIdleTopUrl,
+          torso: sayoTorsoUrl,
+          headBack: sayoHeadBackUrl,
+          headIdle: sayoHeadIdleUrl,
+          headBlink: sayoHeadBlinkUrl,
+          headHappy: sayoHeadHappyUrl,
+          angry: sayoHeadAngryUrl,
+          boop: sayoHeadBoopUrl,
+          dizzy: sayoHeadDizzyUrl,
+          sleep: sayoHeadSleepUrl,
+          idleBase: sayoHeadIdleBaseUrl,
+          idleEyes: sayoHeadIdleEyesUrl,
+          idleTop: sayoHeadIdleTopUrl,
         },
       },
       layers: {

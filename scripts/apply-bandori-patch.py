@@ -58,10 +58,17 @@ def main():
   eyeL?: [number, number];
   /** Normalized [x, y] right eye anchor for privacy hand-cover mode (default [0.692, 0.479]). */
   eyeR?: [number, number];
+  /** Normalized [x, y] neck pivot for independent head-body motion (default [0.521, 0.695]). */
+  neckPivot?: [number, number];
   /** Custom ripple accent color for special key hits (default '#ff9bc0'). */
   accentRippleColor?: string;
-  /** Optional extra expression & Live2D eye-gaze split layers. */
+  /** Optional extra expression, head/body separation & Live2D eye-gaze split layers. */
   extraLayers?: {
+    torso?: string;
+    headBack?: string;
+    headIdle?: string;
+    headBlink?: string;
+    headHappy?: string;
     angry?: string;
     boop?: string;
     dizzy?: string;
@@ -270,7 +277,7 @@ def main():
             (
                 """  private sprites: Record<'idle' | 'blink' | 'happy', HTMLImageElement> | null = null;""",
                 """  private sprites: Record<'idle' | 'blink' | 'happy', HTMLImageElement> | null = null;
-  private extraSprites: Partial<Record<'angry' | 'boop' | 'dizzy' | 'sleep' | 'idleBase' | 'idleEyes' | 'idleTop', HTMLImageElement>> = {};""",
+  private extraSprites: Partial<Record<'torso' | 'headBack' | 'headIdle' | 'headBlink' | 'headHappy' | 'angry' | 'boop' | 'dizzy' | 'sleep' | 'idleBase' | 'idleEyes' | 'idleTop', HTMLImageElement>> = {};""",
                 1,
                 "private extraSprites:",
             ),
@@ -288,7 +295,7 @@ def main():
     this.extraSprites = {};
     const extra = spec.animeChibi.extraLayers;
     if (extra) {
-      for (const k of ['angry', 'boop', 'dizzy', 'sleep', 'idleBase', 'idleEyes', 'idleTop'] as const) {
+      for (const k of ['torso', 'headBack', 'headIdle', 'headBlink', 'headHappy', 'angry', 'boop', 'dizzy', 'sleep', 'idleBase', 'idleEyes', 'idleTop'] as const) {
         const u = extra[k];
         if (u) this.extraSprites[k] = mk(u);
       }
@@ -386,14 +393,10 @@ def main():
         ctx.rect(0, 0, layout.logicalW, layout.kbCenterY + 6);
         ctx.clip();
       }
-      const dizzyTilt = dizzyAmt > 0.1 ? Math.sin(now * 0.011) * 0.11 * dizzyAmt : 0;
-      const angryShake = crossAmt > 0.1 ? Math.sin(now * 0.042) * 2.2 * crossAmt : 0;
+      const dizzyTilt = dizzyAmt > 0.1 ? Math.sin(now * 0.011) * 0.15 * dizzyAmt : 0;
+      const angryShake = crossAmt > 0.1 ? Math.sin(now * 0.042) * 2.4 * crossAmt : 0;
       const boopPop = boopAmt > 0.1 ? -Math.sin(Math.min(1, boopAmt) * Math.PI) * 5.0 : 0;
-      const sleepNod = sleepAmt > 0.15 ? Math.sin(now * 0.0022) * 0.045 * sleepAmt : 0;
-
-      ctx.translate(g.charCenterX + angryShake, g.pivotY + boopPop);
-      ctx.rotate(this.bodyTilt + dizzyTilt + sleepNod);
-      ctx.scale(1 + this.bodyBob * 0.018, 1 - this.bodyBob * 0.014);
+      const sleepNod = sleepAmt > 0.15 ? (0.055 + Math.sin(now * 0.0022) * 0.05) * sleepAmt : 0;
 
       const hasSplitGaze =
         exprKey === 'idle' &&
@@ -401,14 +404,72 @@ def main():
         ready(this.extraSprites.idleEyes) &&
         ready(this.extraSprites.idleTop);
 
-      if (hasSplitGaze) {
-        ctx.drawImage(this.extraSprites.idleBase!, -g.drawW * 0.5, -g.drawH + g.pivotOff, g.drawW, g.drawH);
-        const gx = Math.max(-4.2, Math.min(4.2, this.eyeGazeX * 0.85)) * (g.drawW / 224);
-        const gy = Math.max(-3.0, Math.min(3.0, this.eyeGazeY * 0.72)) * (g.drawH / 278);
-        ctx.drawImage(this.extraSprites.idleEyes!, -g.drawW * 0.5 + gx, -g.drawH + g.pivotOff + gy, g.drawW, g.drawH);
-        ctx.drawImage(this.extraSprites.idleTop!, -g.drawW * 0.5, -g.drawH + g.pivotOff, g.drawW, g.drawH);
+      const hasHeadBodySplit =
+        ready(this.extraSprites.torso) &&
+        ready(this.extraSprites.headBack);
+
+      if (hasHeadBodySplit) {
+        // Steady torso transform; headBack + headFront pivot together around the neck joint!
+        ctx.translate(g.charCenterX, g.pivotY);
+        ctx.rotate(this.bodyTilt);
+        ctx.scale(1 + this.bodyBob * 0.018, 1 - this.bodyBob * 0.014);
+
+        const [neckNx, neckNy] = this.spec?.animeChibi?.neckPivot ?? [0.521, 0.695];
+        const neckLocalX = -g.drawW * 0.5 + g.drawW * neckNx;
+        const neckLocalY = -g.drawH + g.pivotOff + g.drawH * neckNy;
+        const headDrawX = -g.drawW * neckNx;
+        const headDrawY = -g.drawH * neckNy;
+        const headRot = dizzyTilt + sleepNod;
+
+        // 1) Back hair behind torso (pivots with head)
+        ctx.save();
+        ctx.translate(neckLocalX + angryShake, neckLocalY + boopPop);
+        ctx.rotate(headRot);
+        ctx.drawImage(this.extraSprites.headBack!, headDrawX, headDrawY, g.drawW, g.drawH);
+        ctx.restore();
+
+        // 2) Steady torso & neck
+        ctx.drawImage(this.extraSprites.torso!, -g.drawW * 0.5, -g.drawH + g.pivotOff, g.drawW, g.drawH);
+
+        // 3) Head front (face + expressions + front/shoulder hair, exact same neck pivot)
+        const headFrontImg =
+          exprKey === 'idle'
+            ? this.extraSprites.headIdle
+            : exprKey === 'blink'
+              ? this.extraSprites.headBlink
+              : exprKey === 'happy'
+                ? this.extraSprites.headHappy
+                : this.extraSprites[exprKey];
+
+        ctx.save();
+        ctx.translate(neckLocalX + angryShake, neckLocalY + boopPop);
+        ctx.rotate(headRot);
+        if (hasSplitGaze) {
+          ctx.drawImage(this.extraSprites.idleBase!, headDrawX, headDrawY, g.drawW, g.drawH);
+          const gx = Math.max(-4.2, Math.min(4.2, this.eyeGazeX * 0.85)) * (g.drawW / 224);
+          const gy = Math.max(-3.0, Math.min(3.0, this.eyeGazeY * 0.72)) * (g.drawH / 278);
+          ctx.drawImage(this.extraSprites.idleEyes!, headDrawX + gx, headDrawY + gy, g.drawW, g.drawH);
+          ctx.drawImage(this.extraSprites.idleTop!, headDrawX, headDrawY, g.drawW, g.drawH);
+        } else if (ready(headFrontImg)) {
+          ctx.drawImage(headFrontImg, headDrawX, headDrawY, g.drawW, g.drawH);
+        } else {
+          ctx.drawImage(img, headDrawX, headDrawY, g.drawW, g.drawH);
+        }
+        ctx.restore();
       } else {
-        ctx.drawImage(img, -g.drawW * 0.5, -g.drawH + g.pivotOff, g.drawW, g.drawH);
+        ctx.translate(g.charCenterX + angryShake, g.pivotY + boopPop);
+        ctx.rotate(this.bodyTilt + dizzyTilt + sleepNod);
+        ctx.scale(1 + this.bodyBob * 0.018, 1 - this.bodyBob * 0.014);
+
+        if (hasSplitGaze) {
+          ctx.drawImage(this.extraSprites.idleBase!, -g.drawW * 0.5, -g.drawH + g.pivotOff, g.drawW, g.drawH);
+          const gx = Math.max(-4.2, Math.min(4.2, this.eyeGazeX * 0.85)) * (g.drawW / 224);
+          const gy = Math.max(-3.0, Math.min(3.0, this.eyeGazeY * 0.72)) * (g.drawH / 278);
+          ctx.drawImage(this.extraSprites.idleEyes!, -g.drawW * 0.5 + gx, -g.drawH + g.pivotOff + gy, g.drawW, g.drawH);
+          ctx.drawImage(this.extraSprites.idleTop!, -g.drawW * 0.5, -g.drawH + g.pivotOff, g.drawW, g.drawH);
+        } else {
+          ctx.drawImage(img, -g.drawW * 0.5, -g.drawH + g.pivotOff, g.drawW, g.drawH);
+        }
       }
 
       if (exprKey === 'idle' && !hasSplitGaze && !this.spec?.animeChibi?.disableLiveEyes) {
@@ -506,10 +567,14 @@ def main():
                 """    if (!layout.privacyMode) {
       const ruffleOverlay = this.ensureShoulderRuffleCanvas(sprites.idle);""",
                 """    const shoulderBand = this.spec?.animeChibi?.shoulderOverlayBand;
-    if (!layout.privacyMode && shoulderBand && sprites.idle.complete && sprites.idle.naturalWidth > 0) {
+    const torsoOverlayImg =
+      this.extraSprites.torso && this.extraSprites.torso.complete && this.extraSprites.torso.naturalWidth > 0
+        ? this.extraSprites.torso
+        : sprites.idle;
+    if (!layout.privacyMode && shoulderBand && torsoOverlayImg.complete && torsoOverlayImg.naturalWidth > 0) {
       const [topFrac, botFrac] = shoulderBand;
-      const ih = sprites.idle.naturalHeight;
-      const iw = sprites.idle.naturalWidth;
+      const ih = torsoOverlayImg.naturalHeight;
+      const iw = torsoOverlayImg.naturalWidth;
       const sy = Math.round(ih * topFrac);
       const sh = Math.max(1, Math.round(ih * (botFrac - topFrac)));
       ctx.save();
@@ -520,7 +585,7 @@ def main():
       ctx.rotate(this.bodyTilt);
       ctx.scale(1 + this.bodyBob * 0.018, 1 - this.bodyBob * 0.014);
       ctx.drawImage(
-        sprites.idle,
+        torsoOverlayImg,
         0,
         sy,
         iw,
