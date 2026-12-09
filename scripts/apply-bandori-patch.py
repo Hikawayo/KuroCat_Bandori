@@ -158,6 +158,81 @@ def main():
                 1,
                 "triggerChinScratchDemo(durationMs = 2800): void {\n    if (this.privacyMode) return;\n    if (this.isAnimeSprite2DBreed() && !this.catBreed.startsWith('bandori-'))",
             ),
+            (
+                """    } else if (zone === 'nose' || zone === 'head' || zone === 'chin') {
+      if (this.isAnimeSprite2DBreed()) {""",
+                """    } else if (zone === 'nose' || zone === 'head' || zone === 'chin') {
+      if (this.isAnimeSprite2DBreed() && !this.catBreed.startsWith('bandori-')) {""",
+                1,
+                "zone === 'nose' || zone === 'head' || zone === 'chin') {\n      if (this.isAnimeSprite2DBreed() && !this.catBreed.startsWith('bandori-'))",
+            ),
+            (
+                """    if (zone === 'chin' && !this.isAnimeSprite2DBreed()) {""",
+                """    if (zone === 'chin' && (!this.isAnimeSprite2DBreed() || this.catBreed.startsWith('bandori-'))) {""",
+                1,
+                "zone === 'chin' && (!this.isAnimeSprite2DBreed() || this.catBreed.startsWith('bandori-'))",
+            ),
+            (
+                """    if (!this.isAnimeSprite2DBreed() && !this.privacyMode) {
+      this.recordScruffShake(clampedX, clampedY, performance.now());
+    }""",
+                """    if ((!this.isAnimeSprite2DBreed() || this.catBreed.startsWith('bandori-')) && !this.privacyMode) {
+      this.recordScruffShake(clampedX, clampedY, performance.now());
+    }""",
+                1,
+                "(!this.isAnimeSprite2DBreed() || this.catBreed.startsWith('bandori-')) && !this.privacyMode) {\n      this.recordScruffShake",
+            ),
+            (
+                """    const isCatMode = !this.isAnimeSprite2DBreed();""",
+                """    const isCatMode = !this.isAnimeSprite2DBreed();
+    const emotionsEnabled = isCatMode || this.catBreed.startsWith('bandori-');""",
+                1,
+                "const emotionsEnabled = isCatMode || this.catBreed.startsWith('bandori-');",
+            ),
+            (
+                """    const dizzyActive = isCatMode && !this.privacyMode && now < this.dizzyUntil;""",
+                """    const dizzyActive = emotionsEnabled && !this.privacyMode && now < this.dizzyUntil;""",
+                1,
+                "const dizzyActive = emotionsEnabled",
+            ),
+            (
+                """    const boopActive = isCatMode && !this.privacyMode && !scruffWanted && now < this.boopUntil;""",
+                """    const boopActive = emotionsEnabled && !this.privacyMode && !scruffWanted && now < this.boopUntil;""",
+                1,
+                "const boopActive = emotionsEnabled",
+            ),
+            (
+                """    const chinActive = isCatMode && !this.privacyMode && !this.isCross && !scruffWanted && this.chinScratchEnergy > 0.22;""",
+                """    const chinActive = emotionsEnabled && !this.privacyMode && !this.isCross && !scruffWanted && this.chinScratchEnergy > 0.22;""",
+                1,
+                "const chinActive = emotionsEnabled",
+            ),
+            (
+                """    if (isCatMode && !this.privacyMode && !this.asleep && !blockingSleep && idleMs > sleepAfterMs) {
+      this.asleep = true;
+      this.isCross = false;
+      this.idleAct = null;
+      this.nextZAt = now + 900;
+    }
+    const wantSleep = isCatMode && this.asleep && !this.agentThinking && !this.privacyMode && !scruffWanted ? 1 : 0;""",
+                """    if (emotionsEnabled && !this.privacyMode && !this.asleep && !blockingSleep && idleMs > sleepAfterMs) {
+      this.asleep = true;
+      this.isCross = false;
+      this.idleAct = null;
+      this.nextZAt = now + 900;
+    }
+    const wantSleep = emotionsEnabled && this.asleep && !this.agentThinking && !this.privacyMode && !scruffWanted ? 1 : 0;""",
+                1,
+                "const wantSleep = emotionsEnabled",
+            ),
+            (
+                """    if (isCatMode && !this.privacyMode && !this.asleep && !scruffWanted) {
+      if (this.isCross) {""",
+                """    if (emotionsEnabled && !this.privacyMode && !this.asleep && !scruffWanted) {
+      if (this.isCross) {""",
+                1,
+                "if (emotionsEnabled && !this.privacyMode && !this.asleep && !scruffWanted) {\n      if (this.isCross)",
+            ),
         ],
     )
 
