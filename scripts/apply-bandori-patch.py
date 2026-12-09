@@ -103,6 +103,20 @@ def main():
         "src/catEngine.ts",
         [
             (
+                """  private isAnimeSprite2DBreed(): boolean {
+    return this.catBreed === 'dafeiyu' || this.animeChibi.isActive();
+  }""",
+                """  private isAnimeSprite2DBreed(): boolean {
+    return this.catBreed === 'dafeiyu' || this.animeChibi.isActive();
+  }
+
+  private hasBandoriEmotions(): boolean {
+    return this.animeChibi.isActive() && this.animeChibi.hasExtraEmotions();
+  }""",
+                1,
+                "private hasBandoriEmotions(): boolean",
+            ),
+            (
                 """      thinkingAmt: this.thinkAmt,
       thinkingPhase: this.thinkPhase,
     };
@@ -126,17 +140,17 @@ def main():
     if (this.isAnimeSprite2DBreed()) {""",
                 """  public triggerCrossDemo(): void {
     const now = performance.now();
-    if (this.isAnimeSprite2DBreed() && !this.catBreed.startsWith('bandori-')) {""",
+    if (this.isAnimeSprite2DBreed() && !this.hasBandoriEmotions()) {""",
                 1,
-                "triggerCrossDemo(): void {\n    const now = performance.now();\n    if (this.isAnimeSprite2DBreed() && !this.catBreed.startsWith('bandori-'))",
+                "triggerCrossDemo(): void {\n    const now = performance.now();\n    if (this.isAnimeSprite2DBreed() && !this.hasBandoriEmotions())",
             ),
             (
                 """  public triggerDizzyDemo(durationMs = 3800): void {
     if (this.isAnimeSprite2DBreed() || this.privacyMode) return;""",
                 """  public triggerDizzyDemo(durationMs = 3800): void {
-    if ((this.isAnimeSprite2DBreed() && !this.catBreed.startsWith('bandori-')) || this.privacyMode) return;""",
+    if ((this.isAnimeSprite2DBreed() && !this.hasBandoriEmotions()) || this.privacyMode) return;""",
                 1,
-                "triggerDizzyDemo(durationMs = 3800): void {\n    if ((this.isAnimeSprite2DBreed() && !this.catBreed.startsWith('bandori-'))",
+                "triggerDizzyDemo(durationMs = 3800): void {\n    if ((this.isAnimeSprite2DBreed() && !this.hasBandoriEmotions())",
             ),
             (
                 """  public triggerBoopDemo(): void {
@@ -144,9 +158,9 @@ def main():
     if (this.isAnimeSprite2DBreed()) {""",
                 """  public triggerBoopDemo(): void {
     if (this.privacyMode) return;
-    if (this.isAnimeSprite2DBreed() && !this.catBreed.startsWith('bandori-')) {""",
+    if (this.isAnimeSprite2DBreed() && !this.hasBandoriEmotions()) {""",
                 1,
-                "triggerBoopDemo(): void {\n    if (this.privacyMode) return;\n    if (this.isAnimeSprite2DBreed() && !this.catBreed.startsWith('bandori-'))",
+                "triggerBoopDemo(): void {\n    if (this.privacyMode) return;\n    if (this.isAnimeSprite2DBreed() && !this.hasBandoriEmotions())",
             ),
             (
                 """  public triggerChinScratchDemo(durationMs = 2800): void {
@@ -154,40 +168,40 @@ def main():
     if (this.isAnimeSprite2DBreed()) {""",
                 """  public triggerChinScratchDemo(durationMs = 2800): void {
     if (this.privacyMode) return;
-    if (this.isAnimeSprite2DBreed() && !this.catBreed.startsWith('bandori-')) {""",
+    if (this.isAnimeSprite2DBreed() && !this.hasBandoriEmotions()) {""",
                 1,
-                "triggerChinScratchDemo(durationMs = 2800): void {\n    if (this.privacyMode) return;\n    if (this.isAnimeSprite2DBreed() && !this.catBreed.startsWith('bandori-'))",
+                "triggerChinScratchDemo(durationMs = 2800): void {\n    if (this.privacyMode) return;\n    if (this.isAnimeSprite2DBreed() && !this.hasBandoriEmotions())",
             ),
             (
                 """    } else if (zone === 'nose' || zone === 'head' || zone === 'chin') {
       if (this.isAnimeSprite2DBreed()) {""",
                 """    } else if (zone === 'nose' || zone === 'head' || zone === 'chin') {
-      if (this.isAnimeSprite2DBreed() && !this.catBreed.startsWith('bandori-')) {""",
+      if (this.isAnimeSprite2DBreed() && !this.hasBandoriEmotions()) {""",
                 1,
-                "zone === 'nose' || zone === 'head' || zone === 'chin') {\n      if (this.isAnimeSprite2DBreed() && !this.catBreed.startsWith('bandori-'))",
+                "zone === 'nose' || zone === 'head' || zone === 'chin') {\n      if (this.isAnimeSprite2DBreed() && !this.hasBandoriEmotions())",
             ),
             (
                 """    if (zone === 'chin' && !this.isAnimeSprite2DBreed()) {""",
-                """    if (zone === 'chin' && (!this.isAnimeSprite2DBreed() || this.catBreed.startsWith('bandori-'))) {""",
+                """    if (zone === 'chin' && (!this.isAnimeSprite2DBreed() || this.hasBandoriEmotions())) {""",
                 1,
-                "zone === 'chin' && (!this.isAnimeSprite2DBreed() || this.catBreed.startsWith('bandori-'))",
+                "zone === 'chin' && (!this.isAnimeSprite2DBreed() || this.hasBandoriEmotions())",
             ),
             (
                 """    if (!this.isAnimeSprite2DBreed() && !this.privacyMode) {
       this.recordScruffShake(clampedX, clampedY, performance.now());
     }""",
-                """    if ((!this.isAnimeSprite2DBreed() || this.catBreed.startsWith('bandori-')) && !this.privacyMode) {
+                """    if ((!this.isAnimeSprite2DBreed() || this.hasBandoriEmotions()) && !this.privacyMode) {
       this.recordScruffShake(clampedX, clampedY, performance.now());
     }""",
                 1,
-                "(!this.isAnimeSprite2DBreed() || this.catBreed.startsWith('bandori-')) && !this.privacyMode) {\n      this.recordScruffShake",
+                "(!this.isAnimeSprite2DBreed() || this.hasBandoriEmotions()) && !this.privacyMode) {\n      this.recordScruffShake",
             ),
             (
                 """    const isCatMode = !this.isAnimeSprite2DBreed();""",
                 """    const isCatMode = !this.isAnimeSprite2DBreed();
-    const emotionsEnabled = isCatMode || this.catBreed.startsWith('bandori-');""",
+    const emotionsEnabled = isCatMode || this.hasBandoriEmotions();""",
                 1,
-                "const emotionsEnabled = isCatMode || this.catBreed.startsWith('bandori-');",
+                "const emotionsEnabled = isCatMode || this.hasBandoriEmotions();",
             ),
             (
                 """    const dizzyActive = isCatMode && !this.privacyMode && now < this.dizzyUntil;""",
@@ -239,6 +253,20 @@ def main():
     patch_file(
         "src/animeChibi2dRenderer.ts",
         [
+            (
+                """  public isActive(): boolean {
+    return Boolean(this.spec?.animeChibi?.enabled);
+  }""",
+                """  public isActive(): boolean {
+    return Boolean(this.spec?.animeChibi?.enabled);
+  }
+
+  public hasExtraEmotions(): boolean {
+    return Boolean(this.spec?.animeChibi?.extraLayers);
+  }""",
+                1,
+                "public hasExtraEmotions(): boolean",
+            ),
             (
                 """  private sprites: Record<'idle' | 'blink' | 'happy', HTMLImageElement> | null = null;""",
                 """  private sprites: Record<'idle' | 'blink' | 'happy', HTMLImageElement> | null = null;
