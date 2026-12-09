@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """
-Assemble armless BanG Dream! Girls Band Party! area SD sprites (idle / blink / happy)
+Assemble armless BanG Dream! Girls Band Party! area SD sprites (7 expressions + Live2D eye-gaze layers)
 from Bestdori's Spine 4.0 `sdchara` assets for KuroCat_Bandori's AnimeChibi2DRenderer.
 
 Usage:
   python3 scripts/build-bandori-sd.py
-  python3 scripts/build-bandori-sd.py --chars 00022:sayo 00017:hina
+  python3 scripts/build-bandori-sd.py --chars 00017:hina 00022:sayo
 """
 
 import argparse
 import math
-import os
 import struct
 import time
 import urllib.request
+from io import BytesIO
 from pathlib import Path
 from PIL import Image
 
@@ -21,8 +21,8 @@ BESTDORI_BASE = "https://bestdori.com/assets/jp/sdchara"
 USER_AGENT = "KuroCat_Bandori Asset Builder/1.0"
 
 DEFAULT_CHARS = [
-    ("00022", "sayo"),
     ("00017", "hina"),
+    ("00022", "sayo"),
 ]
 
 SKIP_SLOTS = {
@@ -43,6 +43,8 @@ SKIP_SLOTS = {
     "F_Kasumistar",
 }
 
+EYE_SLOTS = {"F_eyeL", "F_eyeR"}
+
 EXPRESSIONS = {
     "idle": {
         "F_eyeL": "F_eyeL01_normal",
@@ -61,6 +63,30 @@ EXPRESSIONS = {
         "F_eyeR": "F_eyeR02_smile",
         "F_eyebrow": "F_eyebrow02_smile",
         "F_mouth": "F_mouth02_smile",
+    },
+    "angry": {
+        "F_eyeL": "F_eyeL05_angry",
+        "F_eyeR": "F_eyeR05_angry",
+        "F_eyebrow": "F_eyebrow05_angry",
+        "F_mouth": "F_mouth05_angry",
+    },
+    "boop": {
+        "F_eyeL": "F_eyeL03_surprise",
+        "F_eyeR": "F_eyeR03_surprise",
+        "F_eyebrow": "F_eyebrow03_surprise",
+        "F_mouth": "F_mouth03_surprise",
+    },
+    "dizzy": {
+        "F_eyeL": "F_eyeL08_dogleg",
+        "F_eyeR": "F_eyeR08_dogleg",
+        "F_eyebrow": "F_eyebrow03_surprise",
+        "F_mouth": "F_mouth03_surprise",
+    },
+    "sleep": {
+        "F_eyeL": "F_eyeL07_half",
+        "F_eyeR": "F_eyeR07_half",
+        "F_eyebrow": "F_eyebrow04_sad",
+        "F_mouth": "F_mouth01_normal",
     },
 }
 
@@ -177,9 +203,9 @@ def parse_spine40_skel(data: bytes):
         bx, by = read_float(), read_float()
         sx, sy = read_float(), read_float()
         shear_x, shear_y = read_float(), read_float()
-        read_float()  # length
-        read_varint(True)  # transform_mode
-        read_bool()  # skin_req
+        read_float()
+        read_varint(True)
+        read_bool()
         if nonessential:
             read_int()
         bones.append(
@@ -202,13 +228,13 @@ def parse_spine40_skel(data: bytes):
     for i in range(slot_count):
         name = read_string()
         bone_idx = read_varint(True)
-        read_int()  # color
-        read_int()  # dark
+        read_int()
+        read_int()
         att = read_string_ref()
-        read_varint(True)  # blend
+        read_varint(True)
         slots.append({"i": i, "name": name, "bone": bone_idx, "attachment": att})
 
-    for _ in range(read_varint(True)):  # IK constraints
+    for _ in range(read_varint(True)):
         read_string()
         read_varint(True)
         read_bool()
@@ -222,7 +248,7 @@ def parse_spine40_skel(data: bytes):
         read_bool()
         read_bool()
 
-    for _ in range(read_varint(True)):  # Transform constraints
+    for _ in range(read_varint(True)):
         read_string()
         read_varint(True)
         read_bool()
@@ -234,7 +260,7 @@ def parse_spine40_skel(data: bytes):
         for _ in range(11):
             read_float()
 
-    for _ in range(read_varint(True)):  # Path constraints
+    for _ in range(read_varint(True)):
         read_string()
         read_varint(True)
         read_bool()
@@ -379,7 +405,7 @@ def parse_atlas(text: str):
     return regions
 
 
-def render_expression(bones, world, slots, atts, regions, sheet: Image.Image, expr: str) -> Image.Image:
+def render_layers(world, slots, atts, regions, sheet: Image.Image, expr: str, slot_filter=None) -> Image.Image:
     expr_map = EXPRESSIONS[expr]
     cw, ch = 800, 900
     ox, oy = 400.0, 750.0
@@ -388,6 +414,8 @@ def render_expression(bones, world, slots, atts, regions, sheet: Image.Image, ex
     for s in slots:
         sname = s["name"]
         if sname in SKIP_SLOTS or sname.startswith("B_"):
+            continue
+        if slot_filter is not None and not slot_filter(s):
             continue
         att_name = expr_map.get(sname, s["attachment"])
         if not att_name or att_name.startswith("B_"):
@@ -449,10 +477,10 @@ def render_expression(bones, world, slots, atts, regions, sheet: Image.Image, ex
         layer = crop.transform((cw, ch), Image.AFFINE, (i00, i01, itx, i10, i11, ity), resample=Image.BICUBIC)
         canvas = Image.alpha_composite(canvas, layer)
 
-    fw_h = 560.0
+    fw_h = 495.0
     fw_w = fw_h * (224.0 / 278.0)
     cx = 400.0
-    y_top = 10.0
+    y_top = 14.0
     crop_box = (round(cx - fw_w / 2), round(y_top), round(cx + fw_w / 2), round(y_top + fw_h))
     return canvas.crop(crop_box).resize((448, 556), Image.Resampling.LANCZOS)
 
@@ -463,7 +491,7 @@ def main():
         "--chars",
         nargs="+",
         default=[f"{cid}:{slug}" for cid, slug in DEFAULT_CHARS],
-        help="Character pairs formatted as <bestdori_id>:<slug>, e.g. 00022:sayo 00017:hina",
+        help="Character pairs formatted as <bestdori_id>:<slug>, e.g. 00017:hina 00022:sayo",
     )
     parser.add_argument("--out-dir", default="src/assets/bandori", help="Output asset directory")
     parser.add_argument("--variant", default="1024", help="Bestdori sdchara suffix (default: 1024)")
@@ -473,6 +501,10 @@ def main():
     bones, slots, atts = parse_spine40_skel(skel_bytes)
     world = compute_bone_world(bones)
 
+    eye_indices = [s["i"] for s in slots if s["name"] in EYE_SLOTS]
+    min_eye_idx = min(eye_indices)
+    max_eye_idx = max(eye_indices)
+
     out_root = Path(args.out_dir)
     for item in args.chars:
         cid, slug = item.split(":", 1)
@@ -480,14 +512,25 @@ def main():
         atlas_txt = fetch_bytes(f"{BESTDORI_BASE}/builddata_rip/{prefix}-u000_templete.atlas.txt").decode("utf-8")
         atlas_png = fetch_bytes(f"{BESTDORI_BASE}/builddata_rip/{prefix}-u000_templete.png")
         regions = parse_atlas(atlas_txt)
-
-        from io import BytesIO
         sheet = Image.open(BytesIO(atlas_png)).convert("RGBA")
+
         char_dir = out_root / slug
         char_dir.mkdir(parents=True, exist_ok=True)
-        for expr in ("idle", "blink", "happy"):
-            img = render_expression(bones, world, slots, atts, regions, sheet, expr)
+
+        for expr in EXPRESSIONS:
+            img = render_layers(world, slots, atts, regions, sheet, expr)
             out_file = char_dir / f"{expr}.webp"
+            img.save(out_file, "WEBP", quality=92, method=6)
+            print(f"Generated {out_file} ({out_file.stat().st_size} bytes)")
+
+        gaze_splits = [
+            ("idle_base", lambda s: s["i"] < min_eye_idx),
+            ("idle_eyes", lambda s: s["name"] in EYE_SLOTS),
+            ("idle_top", lambda s: s["i"] > max_eye_idx),
+        ]
+        for layer_name, pred in gaze_splits:
+            img = render_layers(world, slots, atts, regions, sheet, "idle", slot_filter=pred)
+            out_file = char_dir / f"{layer_name}.webp"
             img.save(out_file, "WEBP", quality=92, method=6)
             print(f"Generated {out_file} ({out_file.stat().st_size} bytes)")
 
