@@ -12,6 +12,7 @@ import argparse
 import math
 import os
 import struct
+import time
 import urllib.request
 from pathlib import Path
 from PIL import Image
@@ -64,10 +65,18 @@ EXPRESSIONS = {
 }
 
 
-def fetch_bytes(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        return resp.read()
+def fetch_bytes(url: str, retries: int = 3) -> bytes:
+    last_err = None
+    for attempt in range(1, retries + 1):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                return resp.read()
+        except Exception as exc:
+            last_err = exc
+            if attempt < retries:
+                time.sleep(1.5 * attempt)
+    raise last_err
 
 
 def parse_spine40_skel(data: bytes):
